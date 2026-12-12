@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Property Manager - Admin Panel</title>
+<style>
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;background:#F1F5F9;color:#0F172A}
+/* LOGIN */
+#loginScreen{position:fixed;inset:0;background:#0F172A;display:flex;align-items:center;justify-content:center;z-index:100;padding:15px}
+.loginBox{background:#fff;width:100%;max-width:380px;padding:30px;border-radius:16px;text-align:center}
+.loginBox h1{margin:0;font-size:26px}.loginBox h1 span{color:#22C55E}
+.loginBox p{color:#64748B}.loginBox input{width:100%;padding:13px;margin:8px 0;border:1px solid #CBD5E1;border-radius:10px}
+.loginBox button{width:100%;background:#22C55E;color:#fff;border:0;padding:13px;border-radius:10px;font-weight:bold;cursor:pointer;font-size:16px}
+.err{color:#DC2626;font-size:13px;display:none}
+header{background:#0F172A;color:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+header h1{margin:0;font-size:20px}header h1 span{color:#22C55E}
+header button{border:0;padding:8px 14px;border-radius:20px;cursor:pointer;font-weight:bold}
+nav{display:flex;gap:8px;background:#fff;padding:12px 20px;position:sticky;top:0;box-shadow:0 2px 8px rgba(0,0,0,.08);flex-wrap:wrap}
+nav button{border:0;padding:10px 16px;border-radius:20px;background:#E2E8F0;font-weight:bold;cursor:pointer}
+nav button.active{background:#0F172A;color:#fff}
+main{max-width:1100px;margin:20px auto;padding:0 15px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.card{background:#fff;padding:18px;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.06);border-top:4px solid #22C55E}
+.card h3{margin:0;color:#64748B;font-size:13px}.card b{font-size:28px}
+.grid{display:grid;grid-template-columns:1fr 1.4fr;gap:15px;align-items:start}
+section{background:#fff;padding:20px;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+h2{margin-top:0}input,select{width:100%;padding:11px;margin:7px 0;border:1px solid #CBD5E1;border-radius:8px}
+.btn{background:#22C55E;color:#fff;border:0;padding:12px;border-radius:8px;font-weight:bold;cursor:pointer;width:100%}
+.btn-dark{background:#0F172A}.btn-red{background:#EF4444;padding:6px 10px;width:auto;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:10px;border-bottom:1px solid #E2E8F0;text-align:left}
+.badge{padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold}
+.occ{background:#DCFCE7;color:#166534}.vac{background:#FEE2E2;color:#991B1B}.active{background:#DBEAFE;color:#1E40AF}
+.search{margin-bottom:10px}.hidden{display:none}
+.flex{display:flex;gap:8px}.flex>*{flex:1}
+.settings{background:#FEF9C3;padding:15px;border-radius:10px;margin-top:15px}
+@media(max-width:700px){.cards{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen">
+<div class="loginBox">
+<h1>🏠 PROPERTY <span>MANAGER</span></h1>
+<p>Admin Panel - Login to Continue</p>
+<input id="loginUser" placeholder="Username">
+<input id="loginPass" type="password" placeholder="Password">
+<p class="err" id="loginErr">Wrong username or password!</p>
+<button onclick="doLogin()">LOGIN</button>
+<p style="font-size:12px;margin-top:12px">Default: Username: <b>admin</b> &nbsp; Password: <b>admin123</b></p>
+</div>
+</div>
+
+<header><h1>🏠 PROPERTY <span>MANAGER</span></h1><div><span id="today"></span> &nbsp; <button onclick="changePass()">🔑 Change Password</button> <button onclick="doLogout()" style="background:#EF4444;color:#fff">Logout</button></div></header>
+<nav>
+<button class="active" onclick="show('dash',this)">📊 Dashboard</button>
+<button onclick="show('props',this)">🏢 Properties / Owners</button>
+<button onclick="show('tenants',this)">👥 Tenants</button>
+<button onclick="show('care',this)">🧹 Caretakers</button>
+</nav>
+
+<main>
+<div id="dash">
+<div class="cards">
+<div class="card"><h3>TOTAL PROPERTIES</h3><b id="tProp">0</b></div>
+<div class="card"><h3>TOTAL APARTMENTS</h3><b id="tApt">0</b></div>
+<div class="card"><h3>OCCUPIED / VACANT</h3><b><span id="tOcc" style="color:#16A34A">0</span> / <span id="tVac" style="color:#DC2626">0</span></b></div>
+<div class="card"><h3>NET MONTHLY PROFIT</h3><b id="tProfit" style="color:#16A34A">Ksh 0</b></div>
+</div>
+<div class="grid">
+<section><h2>Monthly Summary</h2><p>Total Monthly Revenue: <b id="tRev">Ksh 0</b></p><p>Total Monthly Expenses: <b id="tExp" style="color:#DC2626">Ksh 0</b></p><p>Net Profit: <b id="tNet" style="color:#16A34A">Ksh 0</b></p><p>Occupancy Rate: <b id="tRate">0%</b></p><hr><h3>Quick Add</h3><button class="btn" onclick="show('props',document.querySelectorAll('nav button')[1])">+ Add Property / Owner</button><br><br><button class="btn btn-dark" onclick="show('tenants',document.querySelectorAll('nav button')[2])">+ Add Tenant</button>
+<div class="settings"><h3>🔐 Admin Settings</h3><p style="font-size:13px">Current Username: <b id="curUser">admin</b></p><button class="btn btn-dark" onclick="changePass()">Change Password</button></div>
+</section>
+<section><h2>Properties Overview</h2><div id="dashList"></div></section>
+</div>
+</div>
+
+<div id="props" class="hidden">
+<div class="grid">
+<section><h2>Add Property + Owner Details</h2>
+<input id="pName" placeholder="Property / Apartment Name * e.g. Sunrise Apartments">
+<input id="oName" placeholder="Owner Name *">
+<div class="flex"><input id="oContact" placeholder="Owner Contact / Phone"><input id="oEmail" placeholder="Owner Email"></div>
+<div class="flex"><input id="pContract" placeholder="Contract Length e.g. 2 Years"><input id="pLoc" placeholder="Location * e.g. Meru Town"></div>
+<input id="pApts" type="number" placeholder="Number of Apartments e.g. 10">
+<input id="pRev" type="number" placeholder="Monthly Revenue (Ksh)">
+<input id="pExp" type="number" placeholder="Monthly Expenses (Ksh)">
+<label>Apartment Numbers (comma separated) e.g. A1,A2,A3,B1,B2</label>
+<input id="pNumbers" placeholder="A1,A2,A3,A4,A5">
+<button class="btn" onclick="addProperty()">Save Property</button>
+</section>
+<section><h2>All Properties</h2><input class="search" id="searchProp" oninput="render()" placeholder="Search property, owner, location...">
+<div style="overflow-x:auto"><table><thead><tr><th>Property / Owner</th><th>Location / Contract</th><th>Apts / Occupied / Vacant</th><th>Revenue / Expenses / Net</th><th>Action</th></tr></thead><tbody id="propTable"></tbody></table></div>
+</section>
+</div>
+</div>
+
+<div id="tenants" class="hidden">
+<div class="grid">
+<section><h2>Add Tenant</h2>
+<select id="tProp"><option value="">-- Select Property / Apartment --</option></select>
+<select id="tHouse"><option value="">-- Select House Number --</option></select>
+<input id="tName" placeholder="Tenant Full Name *">
+<input id="tContact" placeholder="Tenant Contact / Phone">
+<select id="tStatus"><option value="Active">Status: Active</option><option value="Inactive">Status: Inactive</option></select>
+<input id="tRent" type="number" placeholder="Monthly Rent (Ksh)">
+<button class="btn" onclick="addTenant()">Save Tenant</button>
+<p style="font-size:13px;color:#64748B">Tenant is attached to a House Number in a specific Apartment/Property.</p>
+</section>
+<section><h2>All Tenants</h2><input class="search" id="searchTenant" oninput="render()" placeholder="Search tenant, house, property...">
+<div style="overflow-x:auto"><table><thead><tr><th>Tenant</th><th>Property - House No.</th><th>Location</th><th>Contact / Status</th><th>Action</th></tr></thead><tbody id="tenantTable"></tbody></table></div>
+</section>
+</div>
+</div>
+
+<div id="care" class="hidden">
+<div class="grid">
+<section><h2>Add Caretaker</h2>
+<input id="cName" placeholder="Caretaker Full Name *">
+<input id="cContact" placeholder="Caretaker Contact / Phone">
+<select id="cProp"><option value="">-- Select Property Managed --</option></select>
+<button class="btn" onclick="addCaretaker()">Save Caretaker</button>
+</section>
+<section><h2>All Caretakers</h2><div style="overflow-x:auto"><table><thead><tr><th>Name</th><th>Contact</th><th>Property Managed</th><th>Action</th></tr></thead><tbody id="careTable"></tbody></table></div>
+</section>
+</div>
+</div>
+</main>
+
+<script>
+// --- LOGIN / PASSWORD ---
+let creds = JSON.parse(localStorage.getItem('adminCreds')||'{"user":"admin","pass":"admin123"}');
+let loggedIn = sessionStorage.getItem('loggedIn')==='yes';
+function checkLogin(){ if(loggedIn){ document.getElementById('loginScreen').style.display='none'; document.getElementById('curUser').innerText=creds.user; } else { document.getElementById('loginScreen').style.display='flex'; } }
+function doLogin(){
+  let u=document.getElementById('loginUser').value.trim();
+  let p=document.getElementById('loginPass').value;
+  if(u===creds.user && p===creds.pass){ sessionStorage.setItem('loggedIn','yes'); loggedIn=true; document.getElementById('loginErr').style.display='none'; checkLogin(); }
+  else { document.getElementById('loginErr').style.display='block'; }
+}
+function doLogout(){ sessionStorage.removeItem('loggedIn'); loggedIn=false; checkLogin(); }
+function changePass(){
+  let oldP=prompt('Enter OLD Password:'); if(oldP!==creds.pass) return alert('Wrong old password!');
+  let newU=prompt('Enter NEW Username:',creds.user); if(!newU) return;
+  let newP=prompt('Enter NEW Password:'); if(!newP) return;
+  creds={user:newU,pass:newP}; localStorage.setItem('adminCreds',JSON.stringify(creds));
+  document.getElementById('curUser').innerText=newU; alert('Password Changed! New Username: '+newU+' | New Password: '+newP+'\nKumbuka hii!');
+}
+document.getElementById('loginPass').addEventListener('keypress',e=>{if(e.key==='Enter') doLogin();});
+checkLogin();
+
+let data = JSON.parse(localStorage.getItem('propData')||'{"props":[],"tenants":[],"cares":[]}');
+function save(){localStorage.setItem('propData',JSON.stringify(data));render();}
+function show(id,btn){document.querySelectorAll('main>div').forEach(d=>d.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
+document.getElementById('today').innerText=new Date().toDateString();
+function addProperty(){
+  let name=pName.value.trim(), owner=oName.value.trim(), loc=pLoc.value.trim();
+  if(!name||!owner||!loc) return alert('Fill Property Name, Owner Name and Location');
+  let nums=(pNumbers.value||'').split(',').map(s=>s.trim().toUpperCase()).filter(Boolean);
+  let total=parseInt(pApts.value)||nums.length||0;
+  if(nums.length===0){nums=[];for(let i=1;i<=total;i++) nums.push('H'+i);}
+  data.props.push({id:Date.now(),name,owner,contact:oContact.value,email:oEmail.value,contract:pContract.value,loc,total,nums,rev:parseInt(pRev.value)||0,exp:parseInt(pExp.value)||0});
+  ['pName','oName','oContact','oEmail','pContract','pLoc','pApts','pRev','pExp','pNumbers'].forEach(i=>document.getElementById(i).value='');
+  save(); alert('Property Saved!');
+}
+function addTenant(){
+  if(!tProp.value||!tHouse.value||!tName.value.trim()) return alert('Select Property, House Number and Tenant Name');
+  let exists=data.tenants.find(t=>t.propId==tProp.value && t.house==tHouse.value && t.status=='Active');
+  if(exists) return alert('This house is already occupied by '+exists.name);
+  let p=data.props.find(x=>x.id==tProp.value);
+  data.tenants.push({id:Date.now(),propId:tProp.value,propName:p.name,house:tHouse.value,name:tName.value.trim(),contact:tContact.value,status:tStatus.value,rent:parseInt(tRent.value)||0,loc:p.loc});
+  tName.value='';tContact.value='';tRent.value=''; save(); alert('Tenant Saved & Attached to '+tHouse.value);
+}
+function addCaretaker(){
+  if(!cName.value.trim()||!cProp.value) return alert('Fill Name and Property');
+  let p=data.props.find(x=>x.id==cProp.value);
+  data.cares.push({id:Date.now(),name:cName.value.trim(),contact:cContact.value,prop:p.name});
+  cName.value='';cContact.value=''; save(); alert('Caretaker Saved!');
+}
+function del(type,id){if(confirm('Delete?')){data[type]=data[type].filter(x=>x.id!=id);save();}}
+function updateHouseList(){
+  let pid=tProp.value; let sel=tHouse; sel.innerHTML='<option value="">-- Select House Number --</option>';
+  let p=data.props.find(x=>x.id==pid); if(!p) return;
+  p.nums.forEach(n=>{let occ=data.tenants.find(t=>t.propId==pid&&t.house==n&&t.status=='Active'); let o=document.createElement('option'); o.value=n; o.text=n+(occ?' - OCCUPIED by '+occ.name:' - VACANT'); if(occ) o.disabled=true; sel.appendChild(o);});
+}
+tProp.addEventListener('change',updateHouseList);
+function render(){
+  let tp=tProp, cp=cProp; let curT=tp.value, curC=cp.value;
+  tp.innerHTML='<option value="">-- Select Property / Apartment --</option>'; cp.innerHTML='<option value="">-- Select Property Managed --</option>';
+  data.props.forEach(p=>{tp.innerHTML+=`<option value="${p.id}">${p.name} - ${p.loc}</option>`; cp.innerHTML+=`<option value="${p.id}">${p.name}</option>`;});
+  tp.value=curT; cp.value=curC;
+  let totalApt=0, occ=0, rev=0, exp=0;
+  data.props.forEach(p=>{totalApt+=p.total; rev+=p.rev; exp+=p.exp;});
+  data.tenants.filter(t=>t.status=='Active').forEach(()=>occ++);
+  let vac=totalApt-occ; if(vac<0) vac=0;
+  tProp.innerText=data.props.length; tApt.innerText=totalApt; tOcc.innerText=occ; tVac.innerText=vac;
+  tRev.innerText='Ksh '+rev.toLocaleString(); tExp.innerText='Ksh '+exp.toLocaleString(); tNet.innerText='Ksh '+(rev-exp).toLocaleString(); tProfit.innerText='Ksh '+(rev-exp).toLocaleString(); tRate.innerText=totalApt?Math.round(occ/totalApt*100)+'%':'0%';
+  let q=(searchProp.value||'').toLowerCase();
+  propTable.innerHTML=data.props.filter(p=>(p.name+p.owner+p.loc).toLowerCase().includes(q)).map(p=>{
+    let o=data.tenants.filter(t=>t.propId==p.id&&t.status=='Active').length; let v=p.total-o; if(v<0)v=0;
+    let houses=p.nums.map(n=>{let t=data.tenants.find(x=>x.propId==p.id&&x.house==n&&x.status=='Active'); return `<span class="badge ${t?'occ':'vac'}">${n}: ${t?t.name.split(' ')[0]:'Vacant'}</span>`}).join(' ');
+    return `<tr><td><b>${p.name}</b><br>Owner: ${p.owner}<br>${p.contact} | ${p.email}</td><td>${p.loc}<br>Contract: ${p.contract||'-'}</td><td>Total: ${p.total}<br>Occupied: ${o}<br>Not Booked: ${v}<br><div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px">${houses}</div></td><td>Rev: Ksh ${p.rev.toLocaleString()}<br>Exp: Ksh ${p.exp.toLocaleString()}<br><b>Net: Ksh ${(p.rev-p.exp).toLocaleString()}</b></td><td><button class="btn-red" onclick="del('props',${p.id})">Delete</button></td></tr>`
+  }).join('')||'<tr><td colspan="5">No properties yet</td></tr>';
+  let tq=(searchTenant.value||'').toLowerCase();
+  tenantTable.innerHTML=data.tenants.filter(t=>(t.name+t.propName+t.house).toLowerCase().includes(tq)).map(t=>`<tr><td><b>${t.name}</b><br>Rent: Ksh ${t.rent.toLocaleString()}</td><td><b>${t.propName}</b><br>House: ${t.house}</td><td>${t.loc}</td><td>${t.contact}<br><span class="badge active">${t.status}</span></td><td><button class="btn-red" onclick="del('tenants',${t.id})">Delete</button></td></tr>`).join('')||'<tr><td colspan="5">No tenants yet</td></tr>';
+  careTable.innerHTML=data.cares.map(c=>`<tr><td><b>${c.name}</b></td><td>${c.contact}</td><td>${c.prop}</td><td><button class="btn-red" onclick="del('cares',${c.id})">Delete</button></td></tr>`).join('')||'<tr><td colspan="4">No caretakers yet</td></tr>';
+  dashList.innerHTML=data.props.map(p=>{let o=data.tenants.filter(t=>t.propId==p.id&&t.status=='Active').length; return `<p><b>${p.name}</b> - ${p.loc} | ${o}/${p.total} occupied | Net: Ksh ${(p.rev-p.exp).toLocaleString()}</p>`}).join('')||'No properties yet';
+}
+render();
+</script>
+</body>
+</html>
