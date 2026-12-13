@@ -1,0 +1,266 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StayFinder - Lodgings, Guest Houses, Hotel Rooms & Rentals</title>
+<style>
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;background:#F5F3FF;color:#2E1065}
+:root{--purple:#6D28D9;--purple-dark:#4C1D95;--blue:#2563EB;--green:#16A34A;--white:#FFFFFF}
+.topbar{background:var(--purple);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;position:sticky;top:0;z-index:20}
+.topbar h1{margin:0;font-size:22px}.topbar h1 span{color:#A7F3D0}
+.topbar button{border:0;padding:9px 16px;border-radius:20px;font-weight:bold;cursor:pointer}
+.btn-green{background:var(--green);color:#fff}.btn-white{background:#fff;color:var(--purple)}
+.hero{background:linear-gradient(135deg,var(--purple),var(--blue),var(--green));color:#fff;padding:42px 20px;text-align:center}
+.hero h2{font-size:32px;margin:0}.hero p{color:#EDE9FE}
+.filters{max-width:1100px;margin:15px auto;padding:0 15px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.filters button{border:2px solid var(--purple);padding:10px 16px;border-radius:20px;background:#fff;color:var(--purple);font-weight:bold;cursor:pointer}
+.filters button.active{background:var(--purple);color:#fff}
+.searchBox{max-width:700px;margin:10px auto;padding:0 15px}.searchBox input{width:100%;padding:13px;border:2px solid var(--blue);border-radius:30px;background:#fff}
+.grid{max-width:1100px;margin:15px auto;padding:0 15px;display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.card{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 3px 12px rgba(109,40,217,.15);border-top:5px solid var(--purple)}
+.card img{width:100%;height:180px;object-fit:cover;display:block}
+.card-body{padding:16px}
+.badge{padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold;display:inline-block}
+.type{background:#EDE9FE;color:var(--purple)}.avail{background:#DCFCE7;color:var(--green)}.full{background:#FEE2E2;color:#DC2626}
+.card h3{margin:8px 0;color:var(--purple-dark)}.card p{color:#475569;margin:4px 0;font-size:14px}
+.rooms{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}.room{padding:5px 10px;border-radius:20px;background:#F0FDF4;border:1px solid var(--green);color:var(--green);font-size:12px;font-weight:bold}
+.btn{width:100%;padding:12px;border:0;border-radius:10px;font-weight:bold;cursor:pointer;margin-top:8px}
+.btn-book{background:var(--green);color:#fff}.btn-call{background:var(--blue);color:#fff}
+.empty{text-align:center;padding:40px;color:#64748B;grid-column:1/-1;background:#fff;border-radius:14px;border:2px dashed var(--purple)}
+#loginScreen{position:fixed;inset:0;background:var(--purple-dark);display:none;align-items:center;justify-content:center;z-index:100;padding:15px}
+.loginBox{background:#fff;width:100%;max-width:380px;padding:30px;border-radius:16px;text-align:center;border-top:6px solid var(--green)}
+.loginBox h2{color:var(--purple)}.loginBox input{width:100%;padding:13px;margin:8px 0;border:2px solid #DDD6FE;border-radius:10px}
+.loginBox button{width:100%;background:var(--purple);color:#fff;border:0;padding:13px;border-radius:10px;font-weight:bold;cursor:pointer}
+.err{color:#DC2626;font-size:13px;display:none}
+#adminPanel{display:none}
+nav{display:flex;gap:8px;background:#fff;padding:12px 20px;position:sticky;top:60px;box-shadow:0 2px 8px rgba(109,40,217,.15);flex-wrap:wrap;z-index:10}
+nav button{border:0;padding:10px 16px;border-radius:20px;background:#EDE9FE;color:var(--purple);font-weight:bold;cursor:pointer}nav button.active{background:var(--purple);color:#fff}
+main{max-width:1100px;margin:20px auto;padding:0 15px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.stat{background:#fff;padding:18px;border-radius:14px;box-shadow:0 2px 8px rgba(109,40,217,.12);border-top:4px solid var(--purple)}.stat:nth-child(2){border-top-color:var(--blue)}.stat:nth-child(3){border-top-color:var(--green)}
+.stat h3{margin:0;color:#64748B;font-size:13px}.stat b{font-size:26px;color:var(--purple-dark)}
+.agrid{display:grid;grid-template-columns:1fr 1.4fr;gap:15px;align-items:start}
+section{background:#fff;padding:20px;border-radius:14px;box-shadow:0 2px 8px rgba(109,40,217,.12);border-top:4px solid var(--blue)}
+section h2{color:var(--purple)}
+input,select,textarea{width:100%;padding:11px;margin:7px 0;border:2px solid #DDD6FE;border-radius:8px;background:#fff}
+.abtn{background:var(--purple);color:#fff;border:0;padding:12px;border-radius:8px;font-weight:bold;cursor:pointer;width:100%}
+.abtn-green{background:var(--green)}.abtn-blue{background:var(--blue)}
+.btn-red{background:#EF4444;padding:6px 10px;width:auto;font-size:12px;border:0;border-radius:6px;color:#fff;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:14px}th{background:#EDE9FE;color:var(--purple);padding:10px;text-align:left}td{padding:10px;border-bottom:1px solid #EDE9FE;text-align:left;vertical-align:top}
+.occ{background:#DCFCE7;color:var(--green)}.vac{background:#FEE2E2;color:#991B1B}.active{background:#DBEAFE;color:var(--blue)}
+.hidden{display:none}.flex{display:flex;gap:8px}.flex>*{flex:1}
+.modal{position:fixed;inset:0;background:rgba(76,29,149,.6);display:none;align-items:center;justify-content:center;z-index:200;padding:15px}
+.modalBox{background:#fff;width:100%;max-width:420px;padding:25px;border-radius:14px;border-top:6px solid var(--green)}
+.modalBox h2{color:var(--purple)}
+footer{background:var(--purple);color:#fff;text-align:center;padding:18px;margin-top:20px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}.agrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="topbar"><h1>🏠 STAY<span>FINDER</span></h1><div><button class="btn-white" onclick="showClient()">🏠 Client View - Book Now</button> <button class="btn-green" onclick="openLogin()">🔐 Admin Login</button></div></div>
+
+<!-- CLIENT -->
+<div id="clientView">
+<div class="hero"><h2>Find Your Stay Today</h2><p>Lodgings • Guest Houses • Hotel Rooms • Rental Apartments • Airbnb - Available Now</p><p id="clientStats" style="font-weight:bold;background:#fff;color:#6D28D9;display:inline-block;padding:8px 18px;border-radius:20px"></p></div>
+<div class="filters" id="clientFilter">
+<button class="active" onclick="setClientFilter('All',this)">All</button>
+<button onclick="setClientFilter('Airbnb',this)">Airbnb</button>
+<button onclick="setClientFilter('Hotel Rooms',this)">Hotel Rooms</button>
+<button onclick="setClientFilter('Rental Apartments',this)">Rental Apartments</button>
+<button onclick="setClientFilter('Guest Houses',this)">Guest Houses</button>
+<button onclick="setClientFilter('Lodgings',this)">Lodgings</button>
+<button onclick="setClientFilter('Available Only',this)">✅ Available Only</button>
+</div>
+<div class="searchBox"><input id="clientSearch" oninput="renderClient()" placeholder="Search by name, location... e.g. Meru Town"></div>
+<div class="grid" id="clientGrid"></div>
+<div style="max-width:1100px;margin:10px auto;padding:0 15px;text-align:center;color:#4C1D95"><p>📞 Need help? Call Admin: <b id="adminPhoneDisplay">+254 792 485 344</b> | WhatsApp booking available</p></div>
+</div>
+
+<!-- BOOKING MODAL -->
+<div class="modal" id="bookModal"><div class="modalBox">
+<h2 id="bookTitle">Book Room</h2><p id="bookInfo" style="color:#64748B"></p>
+<select id="bookRoom"><option value="">-- Select Available Room --</option></select>
+<input id="bookName" placeholder="Your Full Name *"><input id="bookPhone" placeholder="Your Phone / WhatsApp *"><input id="bookDays" type="number" placeholder="How many nights / months? e.g. 3">
+<button class="btn btn-book" onclick="confirmBooking()">Confirm Booking via WhatsApp</button><button class="btn btn-call" onclick="closeModal()">Cancel</button>
+</div></div>
+
+<!-- LOGIN -->
+<div id="loginScreen"><div class="loginBox"><h2>Admin Login</h2><p style="color:#64748B">Purple • White • Green • Blue</p><input id="loginUser" placeholder="Username"><input id="loginPass" type="password" placeholder="Password"><p class="err" id="loginErr">Wrong username or password!</p><button onclick="doLogin()">LOGIN</button><button onclick="closeLogin()" style="background:#2563EB;margin-top:8px">Back to Client View</button><p style="font-size:12px">Default: admin / admin123</p></div></div>
+
+<!-- ADMIN -->
+<div id="adminPanel">
+<nav><button class="active" onclick="showAdmin('dash',this)">📊 Dashboard</button><button onclick="showAdmin('props',this)">🏢 Properties / Owners</button><button onclick="showAdmin('tenants',this)">👥 Tenants</button><button onclick="showAdmin('care',this)">🧹 Caretakers</button><button onclick="showAdmin('bookings',this)">📅 Bookings</button><button onclick="showClient()" style="background:#16A34A;color:#fff">👁️ View Client Side</button><button onclick="doLogout()" style="background:#EF4444;color:#fff">Logout</button></nav>
+<main>
+<div id="dash">
+<div class="cards"><div class="stat"><h3>TOTAL PROPERTIES</h3><b id="tProp">0</b></div><div class="stat"><h3>TOTAL ROOMS</h3><b id="tApt">0</b></div><div class="stat"><h3>OCCUPIED / VACANT</h3><b><span id="tOcc" style="color:#16A34A">0</span> / <span id="tVac" style="color:#DC2626">0</span></b></div><div class="stat"><h3>NET MONTHLY PROFIT</h3><b id="tProfit" style="color:#16A34A">Ksh 0</b></div></div>
+<div class="agrid"><section><h2>Monthly Summary</h2><p>Revenue: <b style="color:#2563EB" id="tRev">Ksh 0</b></p><p>Expenses: <b id="tExp" style="color:#DC2626">Ksh 0</b></p><p>Net: <b id="tNet" style="color:#16A34A">Ksh 0</b></p><p>Occupancy: <b id="tRate" style="color:#6D28D9">0%</b></p><p>Bookings: <b id="tBook">0</b></p><hr><label>Admin Phone for WhatsApp Booking</label><input id="adminPhone" placeholder="+254..."><button class="abtn abtn-blue" onclick="savePhone()">Save Admin Phone</button><hr><button class="abtn" onclick="changePass()">🔑 Change Password</button><br><br><button class="abtn abtn-green" onclick="resetDemo()">🔄 Reset Demo Data</button></section><section><h2>Properties Overview</h2><div id="dashList"></div></section></div>
+</div>
+
+<div id="props" class="hidden"><div class="agrid">
+<section><h2>Add Property + Owner</h2>
+<input id="pName" placeholder="Property Name *">
+<select id="pType"><option value="">-- Property Managed As * --</option><option value="Airbnb">Airbnb</option><option value="Hotel Rooms">Hotel Rooms</option><option value="Rental Apartments">Rental Apartments</option><option value="Guest Houses">Guest Houses</option><option value="Lodgings">Lodgings</option></select>
+<input id="pImg" placeholder="Photo Link (optional)"><input id="oName" placeholder="Owner Name *">
+<div class="flex"><input id="oContact" placeholder="Owner Contact"><input id="oEmail" placeholder="Owner Email"></div>
+<div class="flex"><input id="pContract" placeholder="Contract Length"><input id="pLoc" placeholder="Location *"></div>
+<input id="pApts" type="number" placeholder="Number of Rooms / Apartments">
+<input id="pRev" type="number" placeholder="Monthly Revenue (Ksh)"><input id="pExp" type="number" placeholder="Monthly Expenses (Ksh)">
+<input id="pPrice" type="number" placeholder="Price per Night / Month (Ksh) - shown to Clients">
+<input id="pNumbers" placeholder="Room Numbers e.g. A1,A2,101,102">
+<textarea id="pDesc" placeholder="Description for Clients"></textarea>
+<button class="abtn abtn-green" onclick="addProperty()">Save Property</button></section>
+<section><h2>All Properties</h2><input id="searchProp" oninput="render()" placeholder="Search..."><div style="overflow-x:auto"><table><thead><tr><th>Property / Type / Owner</th><th>Location</th><th>Rooms / Occupied / Vacant</th><th>Revenue / Net</th><th>Action</th></tr></thead><tbody id="propTable"></tbody></table></div></section>
+</div></div>
+
+<div id="tenants" class="hidden"><div class="agrid">
+<section><h2>Add Tenant / Guest</h2><select id="tProp"><option value="">-- Select Property --</option></select><select id="tHouse"><option value="">-- Select Room --</option></select><input id="tName" placeholder="Tenant Name *"><input id="tContact" placeholder="Contact"><select id="tStatus"><option value="Active">Active</option><option value="Inactive">Inactive</option></select><input id="tRent" type="number" placeholder="Rent (Ksh)"><button class="abtn abtn-green" onclick="addTenant()">Save Tenant</button></section>
+<section><h2>All Tenants</h2><input id="searchTenant" oninput="render()" placeholder="Search..."><div style="overflow-x:auto"><table><thead><tr><th>Tenant</th><th>Property - Room</th><th>Location</th><th>Contact / Status</th><th>Action</th></tr></thead><tbody id="tenantTable"></tbody></table></div></section>
+</div></div>
+
+<div id="care" class="hidden"><div class="agrid">
+<section><h2>Add Caretaker</h2><input id="cName" placeholder="Caretaker Name *"><input id="cContact" placeholder="Contact"><select id="cProp"><option value="">-- Select Property --</option></select><select id="cType"><option value="">-- Type Managed * --</option><option value="Airbnb">Airbnb</option><option value="Hotel Rooms">Hotel Rooms</option><option value="Rental Apartments">Rental Apartments</option><option value="Guest Houses">Guest Houses</option><option value="Lodgings">Lodgings</option></select><button class="abtn abtn-blue" onclick="addCaretaker()">Save Caretaker</button></section>
+<section><h2>All Caretakers</h2><div style="overflow-x:auto"><table><thead><tr><th>Name</th><th>Contact</th><th>Property / Type</th><th>Action</th></tr></thead><tbody id="careTable"></tbody></table></div></section>
+</div></div>
+
+<div id="bookings" class="hidden"><section><h2>Client Bookings</h2><div style="overflow-x:auto"><table><thead><tr><th>Client</th><th>Property - Room</th><th>Days / Period</th><th>Date</th><th>Action</th></tr></thead><tbody id="bookingTable"></tbody></table></div></section></div>
+</main>
+</div>
+
+<footer>STAY<span>FINDER</span> • Purple • White • Green • Blue • Lodgings • Guest Houses • Hotel Rooms • Rentals</footer>
+
+<script>
+let creds=JSON.parse(localStorage.getItem('adminCreds')||'{"user":"admin","pass":"admin123"}');
+let data=JSON.parse(localStorage.getItem('propData')||'{"props":[],"tenants":[],"cares":[],"bookings":[]}');
+let adminPhone=localStorage.getItem('adminPhone')||'+254792485344';
+let clientFilter='All', currentBookingProp=null;
+const typeImgs={ 'Airbnb':'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=800', 'Hotel Rooms':'https://images.unsplash.com/photo-1566665797739-1674de7a421a?w=800', 'Rental Apartments':'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=800', 'Guest Houses':'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=800', 'Lodgings':'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=800' };
+
+// ===== DEMO DATA - 5 PROPERTIES, 5 RENTAL HOUSES, 3 TENANTS, 1 CARETAKER =====
+function getDemoData(){
+  return {
+    props:[
+      {id:1, name:'Sunrise Guest House', type:'Guest Houses', img:'', owner:'John Mwangi', contact:'+254722111222', email:'john.mwangi@gmail.com', contract:'2 Years (Jan 2026 - Dec 2027)', loc:'Meru Town, Near Market', total:4, nums:['G1','G2','G3','G4'], rev:96000, exp:18000, price:2500, desc:'Clean Guest House - WiFi, Hot Shower, DSTV, Breakfast, Near Town. Rooms: G1 Deluxe, G2 Standard, G3 Standard, G4 Family'},
+      {id:2, name:'Comfort Lodgings', type:'Lodgings', img:'', owner:'Mary Wanjiru', contact:'+254733222333', email:'mary.w@gmail.com', contract:'1 Year (Mar 2026 - Feb 2027)', loc:'Runogone, Meru', total:4, nums:['L1','L2','L3','L4'], rev:48000, exp:9000, price:1200, desc:'Affordable & Safe Lodging - 24hr Security, Water 24/7, Near Bus Stage. Rooms: L1 Single, L2 Double, L3 Single, L4 Double'},
+      {id:3, name:'Royal Hotel Rooms', type:'Hotel Rooms', img:'', owner:'Peter Kamau', contact:'+254744333444', email:'peter.kamau@royal.co.ke', contract:'3 Years (Jan 2026 - Dec 2028)', loc:'Meru CBD, Opposite Posta', total:4, nums:['101','102','103','104'], rev:120000, exp:30000, price:3500, desc:'Executive Hotel Rooms - Breakfast Included, TV, WiFi, Room Service. Rooms: 101 Executive, 102 Deluxe, 103 Standard, 104 Family'},
+      {id:4, name:'Green View Rental Apartments', type:'Rental Apartments', img:'', owner:'Sarah Nyambura', contact:'+254755444555', email:'sarah.n@greenview.co.ke', contract:'2 Years (Feb 2026 - Jan 2028)', loc:'Nkubu, Meru', total:5, nums:['BED-1','1BR-1','2BR-1','3BR-1','FAM-1'], rev:85000, exp:15000, price:8000, desc:'Modern Rentals - Water 24/7, Parking, Secure, Playground. Houses: Bedsitter, 1 Bedroom, 2 Bedrooms, 3 Bedrooms, Family Room'},
+      {id:5, name:'Mwangaza Airbnb', type:'Airbnb', img:'', owner:'David Muthomi', contact:'+254766555666', email:'david.m@mwangaza.com', contract:'1 Year (Apr 2026 - Mar 2027)', loc:'Makutano, Meru', total:4, nums:['A1','A2','A3','A4'], rev:140000, exp:25000, price:4500, desc:'Fully Furnished Airbnb - Kitchen, WiFi, Netflix, Self Check-in. Units: A1 Studio, A2 1BR, A3 2BR, A4 Penthouse'}
+    ],
+    tenants:[
+      {id:101, propId:4, propName:'Green View Rental Apartments', propType:'Rental Apartments', house:'BED-1', name:'Kevin Otieno', contact:'+254701234567', status:'Active', rent:8000, loc:'Nkubu, Meru'},
+      {id:102, propId:3, propName:'Royal Hotel Rooms', propType:'Hotel Rooms', house:'101', name:'Grace Wambui', contact:'+254712345678', status:'Active', rent:3500, loc:'Meru CBD, Opposite Posta'},
+      {id:103, propId:1, propName:'Sunrise Guest House', propType:'Guest Houses', house:'G1', name:'James Kithinji', contact:'+254723456789', status:'Active', rent:2500, loc:'Meru Town, Near Market'}
+    ],
+    cares:[
+      {id:201, name:'Samuel Mwenda', contact:'+254734567890', prop:'Green View Rental Apartments', type:'Rental Apartments'}
+    ],
+    bookings:[
+      {id:301, propName:'Comfort Lodgings', propType:'Lodgings', room:'L2', name:'Ann Njeri', phone:'+254745678901', days:'2 Nights', date:'Dec 12, 2026', loc:'Runogone, Meru'}
+    ]
+  };
+}
+function resetDemo(){ if(confirm('Reset to Demo Data? Your current data will be replaced.')){ data=getDemoData(); saveData(); alert('Demo Data Restored!'); } }
+if(data.props.length===0){ data=getDemoData(); localStorage.setItem('propData',JSON.stringify(data)); }
+
+function saveData(){ localStorage.setItem('propData',JSON.stringify(data)); render(); renderClient(); }
+function savePhone(){ adminPhone=document.getElementById('adminPhone').value.trim()||adminPhone; localStorage.setItem('adminPhone',adminPhone); alert('Saved: '+adminPhone); renderClient(); }
+function showClient(){ document.getElementById('clientView').style.display='block'; document.getElementById('adminPanel').style.display='none'; document.getElementById('loginScreen').style.display='none'; renderClient(); }
+function openLogin(){ document.getElementById('loginScreen').style.display='flex'; }
+function closeLogin(){ document.getElementById('loginScreen').style.display='none'; }
+function doLogin(){ if(loginUser.value.trim()===creds.user && loginPass.value===creds.pass){ sessionStorage.setItem('loggedIn','yes'); closeLogin(); document.getElementById('clientView').style.display='none'; document.getElementById('adminPanel').style.display='block'; document.getElementById('adminPhone').value=adminPhone; render(); } else loginErr.style.display='block'; }
+function doLogout(){ sessionStorage.removeItem('loggedIn'); showClient(); }
+function changePass(){ let o=prompt('Old Password:'); if(o!==creds.pass) return alert('Wrong!'); let nu=prompt('New Username:',creds.user); if(!nu) return; let np=prompt('New Password:'); if(!np) return; creds={user:nu,pass:np}; localStorage.setItem('adminCreds',JSON.stringify(creds)); alert('Changed to '+nu+' / '+np); }
+function showAdmin(id,btn){ document.querySelectorAll('#adminPanel main>div').forEach(d=>d.classList.add('hidden')); document.getElementById(id).classList.remove('hidden'); document.querySelectorAll('#adminPanel nav button').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); }
+function setClientFilter(f,btn){ clientFilter=f; document.querySelectorAll('#clientFilter button').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); renderClient(); }
+function getVacant(p){ return p.nums.filter(n=>!data.tenants.find(t=>t.propId==p.id && t.house==n && t.status=='Active')); }
+function getRoomLabel(p,n){
+  // Friendly labels for Rental Apartments
+  if(p.id===4){
+    if(n==='BED-1') return 'BED-1 Bedsitter';
+    if(n==='1BR-1') return '1BR-1 One Bedroom';
+    if(n==='2BR-1') return '2BR-1 Two Bedrooms';
+    if(n==='3BR-1') return '3BR-1 Three Bedrooms';
+    if(n==='FAM-1') return 'FAM-1 Family Room';
+  }
+  return n;
+}
+function renderClient(){
+  document.getElementById('adminPhoneDisplay').innerText=adminPhone;
+  let q=(clientSearch.value||'').toLowerCase();
+  let list=data.props.filter(p=>{
+    if(clientFilter==='Available Only'){ if(getVacant(p).length===0) return false; }
+    else if(clientFilter!=='All' && p.type!==clientFilter) return false;
+    if(q && !(p.name+p.loc+p.type+p.desc).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  let totalVac=data.props.reduce((s,p)=>s+getVacant(p).length,0);
+  let totalRooms=data.props.reduce((s,p)=>s+p.total,0);
+  document.getElementById('clientStats').innerText=data.props.length+' Properties • '+totalRooms+' Rooms • '+totalVac+' Available Now';
+  if(list.length===0){ document.getElementById('clientGrid').innerHTML='<div class="empty"><h3>No rooms found</h3><p>Try another type or location.</p></div>'; return; }
+  document.getElementById('clientGrid').innerHTML=list.map(p=>{
+    let vac=getVacant(p); let occ=p.total-vac.length;
+    let img=p.img||typeImgs[p.type]||typeImgs['Lodgings'];
+    // Rental extra detail
+    let rentalDetail='';
+    if(p.id===4){ rentalDetail='<p style="background:#EDE9FE;padding:8px;border-radius:8px;color:#4C1D95"><b>5 Rental Houses:</b><br>• BED-1 Bedsitter - Ksh 8,000<br>• 1BR-1 One Bedroom - Ksh 12,000<br>• 2BR-1 Two Bedrooms - Ksh 18,000<br>• 3BR-1 Three Bedrooms - Ksh 25,000<br>• FAM-1 Family Room - Ksh 30,000</p>'; }
+    return `<div class="card"><img src="${img}" onerror="this.src='${typeImgs['Lodgings']}'"><div class="card-body"><span class="badge type">${p.type}</span> <span class="badge ${vac.length>0?'avail':'full'}">${vac.length>0?vac.length+' Available':'Fully Booked'}</span><h3>${p.name}</h3><p>📍 ${p.loc}</p><p>👤 Owner: ${p.owner} | 📞 ${p.contact}</p><p>${p.desc||'Clean, Safe & Affordable Stay'}</p>${rentalDetail}<p><b style="color:#2563EB">From: Ksh ${(p.price||0).toLocaleString()}</b> ${p.type==='Rental Apartments'?' / Month':' / Night'}</p><p>Rooms: ${p.total} | Occupied: ${occ} | Available: ${vac.length}</p><div class="rooms">${vac.slice(0,8).map(r=>`<span class="room">${getRoomLabel(p,r)} - Available</span>`).join('')}${vac.length>8?`<span class="room">+${vac.length-8} more</span>`:''}</div><button class="btn btn-book" ${vac.length===0?'disabled style="background:#94A3B8"':''} onclick="openBook(${p.id})">${vac.length>0?'📅 Book Available Room':'Fully Booked'}</button><button class="btn btn-call" onclick="callAdmin()">📞 Call / WhatsApp</button></div></div>`
+  }).join('');
+}
+function callAdmin(){ let num=adminPhone.replace(/\D/g,''); window.open('https://wa.me/'+num+'?text=Hi, I want to book a room','_blank'); }
+function openBook(pid){
+  let p=data.props.find(x=>x.id==pid); currentBookingProp=p;
+  document.getElementById('bookTitle').innerText='Book - '+p.name;
+  document.getElementById('bookInfo').innerText=p.type+' • '+p.loc+' • From: Ksh '+(p.price||0).toLocaleString();
+  let vac=getVacant(p); let sel=document.getElementById('bookRoom'); sel.innerHTML='<option value="">-- Select Available Room --</option>'+vac.map(v=>`<option value="${v}">${getRoomLabel(p,v)}</option>`).join('');
+  document.getElementById('bookModal').style.display='flex';
+}
+function closeModal(){ document.getElementById('bookModal').style.display='none'; }
+function confirmBooking(){
+  if(!bookRoom.value||!bookName.value.trim()||!bookPhone.value.trim()) return alert('Fill Name, Phone and Room');
+  data.bookings.push({id:Date.now(),propName:currentBookingProp.name,propType:currentBookingProp.type,room:bookRoom.value,name:bookName.value.trim(),phone:bookPhone.value.trim(),days:bookDays.value||'-',date:new Date().toLocaleString(),loc:currentBookingProp.loc});
+  saveData();
+  let msg=`Hi, I want to BOOK: ${currentBookingProp.name} (${currentBookingProp.type}) - Room ${bookRoom.value}, Name: ${bookName.value}, Phone: ${bookPhone.value}, Period: ${bookDays.value||''}`;
+  closeModal(); alert('Booking Saved! Opening WhatsApp...'); window.open('https://wa.me/'+adminPhone.replace(/\D/g,'')+'?text='+encodeURIComponent(msg),'_blank');
+  bookName.value='';bookPhone.value='';bookDays.value='';
+}
+function addProperty(){
+  if(!pName.value.trim()||!oName.value.trim()||!pLoc.value.trim()||!pType.value) return alert('Fill Name, Type, Owner and Location');
+  let nums=(pNumbers.value||'').split(',').map(s=>s.trim().toUpperCase()).filter(Boolean);
+  let total=parseInt(pApts.value)||nums.length||0; if(nums.length===0){nums=[];for(let i=1;i<=total;i++)nums.push('H'+i);}
+  data.props.push({id:Date.now(),name:pName.value.trim(),type:pType.value,img:pImg.value.trim(),owner:oName.value.trim(),contact:oContact.value,email:oEmail.value,contract:pContract.value,loc:pLoc.value.trim(),total,nums,rev:parseInt(pRev.value)||0,exp:parseInt(pExp.value)||0,price:parseInt(pPrice.value)||0,desc:pDesc.value.trim()});
+  ['pName','pImg','oName','oContact','oEmail','pContract','pLoc','pApts','pRev','pExp','pPrice','pNumbers','pDesc'].forEach(i=>document.getElementById(i).value='');pType.value='';saveData();alert('Property Saved & Now Visible to Clients!');
+}
+function addTenant(){
+  if(!tProp.value||!tHouse.value||!tName.value.trim()) return alert('Select Property, Room and Name');
+  let exists=data.tenants.find(t=>t.propId==tProp.value&&t.house==tHouse.value&&t.status=='Active'); if(exists) return alert('Occupied by '+exists.name);
+  let p=data.props.find(x=>x.id==tProp.value);
+  data.tenants.push({id:Date.now(),propId:tProp.value,propName:p.name,propType:p.type,house:tHouse.value,name:tName.value.trim(),contact:tContact.value,status:tStatus.value,rent:parseInt(tRent.value)||0,loc:p.loc});
+  tName.value='';tContact.value='';tRent.value='';saveData();alert('Tenant Saved to '+tHouse.value);
+}
+function addCaretaker(){
+  if(!cName.value.trim()||!cProp.value||!cType.value) return alert('Fill Name, Property and Type');
+  let p=data.props.find(x=>x.id==cProp.value); data.cares.push({id:Date.now(),name:cName.value.trim(),contact:cContact.value,prop:p.name,type:cType.value});
+  cName.value='';cContact.value='';cType.value='';saveData();alert('Caretaker Saved');
+}
+function del(type,id){ if(confirm('Delete?')){ data[type]=data[type].filter(x=>x.id!=id); saveData(); } }
+function updateHouseList(){ let pid=tProp.value; let sel=tHouse; sel.innerHTML='<option value="">-- Select Room --</option>'; let p=data.props.find(x=>x.id==pid); if(!p) return; p.nums.forEach(n=>{ let occ=data.tenants.find(t=>t.propId==pid&&t.house==n&&t.status=='Active'); let o=document.createElement('option'); o.value=n; o.text=getRoomLabel(p,n)+(occ?' - OCCUPIED':' - VACANT'); if(occ) o.disabled=true; sel.appendChild(o); }); }
+tProp.addEventListener('change',updateHouseList);
+function render(){
+  let tp=tProp,cp=cProp; let curT=tp.value,curC=cp.value; tp.innerHTML='<option value="">-- Select Property --</option>'; cp.innerHTML='<option value="">-- Select Property --</option>';
+  data.props.forEach(p=>{ tp.innerHTML+=`<option value="${p.id}">${p.name} [${p.type}] - ${p.loc}</option>`; cp.innerHTML+=`<option value="${p.id}">${p.name} [${p.type}]</option>`; }); tp.value=curT; cp.value=curC;
+  let totalApt=0,occ=0,rev=0,exp=0; data.props.forEach(p=>{ totalApt+=p.total; rev+=p.rev; exp+=p.exp; }); occ=data.tenants.filter(t=>t.status=='Active').length; let vac=totalApt-occ; if(vac<0) vac=0;
+  tProp.innerText=data.props.length; tApt.innerText=totalApt; tOcc.innerText=occ; tVac.innerText=vac; tRev.innerText='Ksh '+rev.toLocaleString(); tExp.innerText='Ksh '+exp.toLocaleString(); tNet.innerText='Ksh '+(rev-exp).toLocaleString(); tProfit.innerText='Ksh '+(rev-exp).toLocaleString(); tRate.innerText=totalApt?Math.round(occ/totalApt*100)+'%':'0%'; tBook.innerText=data.bookings.length;
+  let q=(searchProp.value||'').toLowerCase();
+  propTable.innerHTML=data.props.filter(p=>(p.name+p.owner+p.loc+p.type).toLowerCase().includes(q)).map(p=>{ let o=data.tenants.filter(t=>t.propId==p.id&&t.status=='Active').length; let v=p.total-o; if(v<0)v=0; let houses=p.nums.map(n=>{ let t=data.tenants.find(x=>x.propId==p.id&&x.house==n&&x.status=='Active'); return `<span class="badge ${t?'occ':'vac'}">${getRoomLabel(p,n)}: ${t?t.name.split(' ')[0]:'Vacant'}</span>` }).join(' '); return `<tr><td><b>${p.name}</b><br><span class="badge type">${p.type}</span><br>Owner: ${p.owner}<br>${p.contact} | ${p.email}<br>Contract: ${p.contract}</td><td>${p.loc}<br>Price From: Ksh ${(p.price||0).toLocaleString()}</td><td>Total: ${p.total}<br>Occupied: ${o}<br>Vacant: ${v}<br><div style="display:flex;flex-wrap:wrap;gap:4px">${houses}</div></td><td>Rev: ${p.rev.toLocaleString()}<br>Exp: ${p.exp.toLocaleString()}<br><b>Net: ${(p.rev-p.exp).toLocaleString()}</b></td><td><button class="btn-red" onclick="del('props',${p.id})">Delete</button></td></tr>` }).join('')||'<tr><td colspan="5">No properties</td></tr>';
+  let tq=(searchTenant.value||'').toLowerCase();
+  tenantTable.innerHTML=data.tenants.filter(t=>(t.name+t.propName+t.house).toLowerCase().includes(tq)).map(t=>`<tr><td><b>${t.name}</b><br>Rent: Ksh ${t.rent.toLocaleString()}</td><td><b>${t.propName}</b><br>${t.propType||''} Room: ${getRoomLabel({id:t.propId},t.house)}</td><td>${t.loc}</td><td>${t.contact}<br><span class="badge active">${t.status}</span></td><td><button class="btn-red" onclick="del('tenants',${t.id})">Delete</button></td></tr>`).join('')||'<tr><td colspan="5">No tenants</td></tr>';
+  careTable.innerHTML=data.cares.map(c=>`<tr><td><b>${c.name}</b></td><td>${c.contact}</td><td>${c.prop}<br><span class="badge type">${c.type}</span></td><td><button class="btn-red" onclick="del('cares',${c.id})">Delete</button></td></tr>`).join('')||'<tr><td colspan="4">No caretakers</td></tr>';
+  bookingTable.innerHTML=data.bookings.map(b=>`<tr><td><b>${b.name}</b><br>${b.phone}</td><td><b>${b.propName}</b><br>${b.propType} Room: ${b.room}<br>${b.loc}</td><td>${b.days}</td><td>${b.date}</td><td><button class="btn-red" onclick="del('bookings',${b.id})">Delete</button></td></tr>`).join('')||'<tr><td colspan="5">No bookings yet</td></tr>';
+  dashList.innerHTML=data.props.map(p=>{ let o=data.tenants.filter(t=>t.propId==p.id&&t.status=='Active').length; return `<p><b>${p.name}</b> <span class="badge type">${p.type}</span> - ${p.loc} | ${o}/${p.total} occupied | Net: Ksh ${(p.rev-p.exp).toLocaleString()}</p>` }).join('')||'No properties yet';
+}
+document.getElementById('adminPhone').value=adminPhone;
+render(); renderClient();
+</script>
+</body>
+</html>
